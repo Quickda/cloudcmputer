@@ -62,6 +62,19 @@ Settings → Secrets and variables → Actions → New repository secret:
 
 公开仓库跑标准 GitHub-hosted runner **完全免费**:Actions 分钟无限,不涉及配额,不需要付费方案,不需要绑支付方式。
 
+## 边界:它不是服务器
+
+**技术上它当不了服务器:**
+
+- GitHub 托管 runner 不接受公网入站连接,没有对外的 IP 端口 —— 这也是必须走 Tailscale 的原因,不是设计洁癖
+- 每次触发都是全新机器,上一次的文件、配置、装的软件全部消失
+- 机器最多存活 `keepalive_minutes` 指定的时长,到期随 runner 一起销毁
+- 托管 runner 单个 job 上限 5 天,本 workflow 远低于这个上限
+
+**条款上也不建议这么用:** GitHub 对托管 runner 的附加条款明确写着,不得从事「与该仓库所属软件项目的生产、测试、部署、发布无关的活动」,也不得把 Actions 当成 CDN 或 serverless 应用的一部分、给 GitHub 的服务器造成不成比例的负担。违规后果从终止 job、限制 Actions,到禁用仓库、封停账号。
+
+**实际风险评估:低。** 这个用法是手动触发、频率低、负载轻、不对外提供服务,不构成「不成比例的负担」,而且这个仓库只服务这一个项目。但如果要彻底避开争议,唯一合规的免费方案是 **self-hosted runner** —— 在你自己的 Windows 机器上注册一个 runner,Actions 分钟同样完全免费(自托管 runner 不消耗任何额度),也不受托管 runner 那条限制。代价是那台 Windows 机器得是你自己的。
+
 ## 限制
 
 - **状态不保留** —— 每次触发都是全新机器,上次的东西不会留下,要留的自己同步出来
